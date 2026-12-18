@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { protect } from '../middleware/auth.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { validate } from '../middleware/validate.js';
+import upload from '../middleware/upload.js';
+import { profileSchema, passwordSchema } from '../validators/user.validator.js';
+import { profile, update, updatePassword, uploadPhoto, deletePhoto } from '../controllers/user.controller.js';
+const router = Router();
+router.use(protect);
+router.get('/me', asyncHandler(profile));
+router.put('/me', validate(profileSchema), asyncHandler(update));
+router.patch('/change-password', validate(passwordSchema), asyncHandler(updatePassword));
+router.post('/me/photo', upload.single('photo'), asyncHandler(uploadPhoto));
+router.delete('/me/photo', asyncHandler(deletePhoto));
+export default router;

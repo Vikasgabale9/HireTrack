@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { loginPage, login, dashboard, users, userDetail, applications, applicationDetail, toggleUser, logout } from '../controllers/admin.controller.js';
+import { requireAdmin, verifyAdminCsrf } from '../middleware/admin-auth.js';
+const router = Router();
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false });
+router.get('/login', loginPage);
+router.post('/login', loginLimiter, verifyAdminCsrf, login);
+router.use(requireAdmin);
+router.use(verifyAdminCsrf);
+router.get('/', dashboard);
+router.get('/users', users);
+router.get('/users/:id', userDetail);
+router.get('/applications', applications);
+router.get('/applications/:id', applicationDetail);
+router.post('/users/:id/toggle-active', toggleUser);
+router.post('/logout', logout);
+export default router;
